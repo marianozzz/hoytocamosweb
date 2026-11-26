@@ -115,6 +115,38 @@
                 </div>
             @endif
 
+            {{-- Demos / multimedia --}}
+            @if ($band->media->count() > 0)
+                <div class="card border-0 shadow-sm mt-4">
+                    <div class="card-body p-4">
+                        <h6 class="fw-bold mb-3">
+                            <i class="bi bi-collection-play me-1" style="color: var(--ht-magenta);"></i>
+                            Demos
+                        </h6>
+                        <div class="d-flex flex-column gap-3">
+                            @foreach ($band->media as $media)
+                                <div>
+                                    @if ($media->title)
+                                        <div class="fw-semibold small mb-1">{{ $media->title }}</div>
+                                    @endif
+
+                                    @if ($media->soundCloudEmbed())
+                                        {!! $media->soundCloudEmbed() !!}
+                                    @elseif ($media->youtubeEmbed())
+                                        {!! $media->youtubeEmbed() !!}
+                                    @else
+                                        <a href="{{ $media->url }}" target="_blank"
+                                           class="btn btn-sm btn-outline-secondary rounded-pill">
+                                            <i class="bi bi-box-arrow-up-right me-1"></i> Escuchar / Ver
+                                        </a>
+                                    @endif
+                                </div>
+                            @endforeach
+                        </div>
+                    </div>
+                </div>
+            @endif
+
             {{-- Integrantes --}}
             @if ($band->members->count() > 0)
                 <div class="card border-0 shadow-sm mt-4">

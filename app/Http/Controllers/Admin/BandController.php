@@ -36,7 +36,7 @@ class BandController extends Controller
     /**
      * Store a newly created resource in storage.
      */
-        public function store(Request $request)
+    public function store(Request $request)
     {
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:255'],
@@ -91,11 +91,17 @@ class BandController extends Controller
             $band->socialLinks()->create($link);
         }
 
+        // Crear las demos multimedia pendientes (desde la sesión)
+        $pendingMedia = session()->pull('pending_media', []);
+
+        foreach ($pendingMedia as $media) {
+            $band->media()->create($media);
+        }
+
         return redirect()
             ->route('admin.bands.index')
             ->with('status', 'Banda creada correctamente.');
     }
-
     /**
      * Display the specified resource.
      */
@@ -111,6 +117,7 @@ class BandController extends Controller
             'genres',
             'members',
             'socialLinks.socialPlatform',
+            'media',
         ]);
 
         return view('admin.band.show', compact('band'));

@@ -10,7 +10,6 @@ use Spatie\Permission\Traits\HasRoles;
 
 class User extends Authenticatable
 {
-    
     use HasFactory, Notifiable, HasRoles;
 
     protected $fillable = [
@@ -21,6 +20,7 @@ class User extends Authenticatable
         'country_id',
         'province_id',
         'city_id',
+        'suspended_at',
     ];
 
     protected $hidden = [
@@ -33,6 +33,7 @@ class User extends Authenticatable
         return [
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
+            'suspended_at' => 'datetime',
         ];
     }
 
@@ -68,5 +69,29 @@ class User extends Authenticatable
         }
 
         return null;
+    }
+
+    /**
+     * ¿El usuario está suspendido?
+     */
+    public function isSuspended(): bool
+    {
+        return $this->suspended_at !== null;
+    }
+
+    /**
+     * Suspender al usuario (bloquear acceso, conservar datos).
+     */
+    public function suspend(): void
+    {
+        $this->forceFill(['suspended_at' => now()])->save();
+    }
+
+    /**
+     * Reactivar al usuario.
+     */
+    public function reinstate(): void
+    {
+        $this->forceFill(['suspended_at' => null])->save();
     }
 }

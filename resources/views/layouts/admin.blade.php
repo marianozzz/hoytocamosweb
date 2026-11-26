@@ -20,63 +20,101 @@
                 </h5>
             </a>
 
-            <ul class="nav nav-pills flex-column mb-auto gap-1">
+            <div class="flex-grow-1 overflow-auto">
                 {{-- Dashboard --}}
-                <li class="nav-item">
-                    <a href="{{ route('admin.dashboard') }}"
-                       class="nav-link text-white d-flex align-items-center {{ request()->routeIs('admin.dashboard') ? 'active' : '' }}">
-                        <i class="bi bi-speedometer2 me-2"></i> Dashboard
-                    </a>
-                </li>
+                <ul class="nav nav-pills flex-column mb-3 gap-1">
+                    <li class="nav-item">
+                        <a href="{{ route('admin.dashboard') }}"
+                           class="nav-link text-white d-flex align-items-center {{ request()->routeIs('admin.dashboard') ? 'active' : '' }}">
+                            <i class="bi bi-speedometer2 me-2"></i> Dashboard
+                        </a>
+                    </li>
+                </ul>
 
-                {{-- Usuarios --}}
-                <li class="nav-item">
-                    <a href="#"
-                       class="nav-link text-white d-flex align-items-center {{ request()->routeIs('admin.users.*') ? 'active' : '' }}">
-                        <i class="bi bi-people me-2"></i> Usuarios
-                    </a>
-                </li>
+                {{-- CONTENIDO --}}
+                <div class="text-uppercase small fw-bold text-white-50 px-2 mb-1" style="letter-spacing: .08em; font-size: .7rem;">
+                    Contenido
+                </div>
+                <ul class="nav nav-pills flex-column mb-3 gap-1">
+                    <li class="nav-item">
+                        <a href="{{ route('admin.posts.index') }}"
+                           class="nav-link text-white d-flex align-items-center {{ request()->routeIs('admin.posts.*') ? 'active' : '' }}">
+                            <i class="bi bi-journal-text me-2"></i> Blog
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="{{ route('admin.events.index') }}"
+                           class="nav-link text-white d-flex align-items-center {{ request()->routeIs('admin.events.*') ? 'active' : '' }}">
+                            <i class="bi bi-calendar-event me-2"></i> Calendario
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="{{ route('admin.bands.index') }}"
+                           class="nav-link text-white d-flex align-items-center {{ request()->routeIs('admin.bands.*') ? 'active' : '' }}">
+                            <i class="bi bi-music-note-list me-2"></i> Bandas
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="{{ route('admin.venues.index') }}"
+                           class="nav-link text-white d-flex align-items-center {{ request()->routeIs('admin.venues.*') ? 'active' : '' }}">
+                            <i class="bi bi-geo-alt me-2"></i> Lugares
+                        </a>
+                    </li>
+                </ul>
 
-                {{-- Blog --}}
-                <li class="nav-item">
-                    <a href="{{ route('admin.posts.index') }}"
-                       class="nav-link text-white d-flex align-items-center {{ request()->routeIs('admin.posts.*') ? 'active' : '' }}">
-                        <i class="bi bi-journal-text me-2"></i> Blog
-                    </a>
-                </li>
+                {{-- CATÁLOGOS --}}
+                <div class="text-uppercase small fw-bold text-white-50 px-2 mb-1" style="letter-spacing: .08em; font-size: .7rem;">
+                    Catálogos
+                </div>
+                <ul class="nav nav-pills flex-column mb-3 gap-1">
+                    <li class="nav-item">
+                        <a href="#"
+                           class="nav-link text-white-50 d-flex align-items-center justify-content-between disabled">
+                            <span><i class="bi bi-music-note-beamed me-2"></i> Géneros</span>
+                            <span class="badge bg-secondary">Pronto</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="#"
+                           class="nav-link text-white-50 d-flex align-items-center justify-content-between disabled">
+                            <span><i class="bi bi-tag me-2"></i> Tipos de evento</span>
+                            <span class="badge bg-secondary">Pronto</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="#"
+                           class="nav-link text-white-50 d-flex align-items-center justify-content-between disabled">
+                            <span><i class="bi bi-diagram-3 me-2"></i> Tipos de entidad</span>
+                            <span class="badge bg-secondary">Pronto</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="{{ route('admin.social-platforms.index') }}"
+                           class="nav-link text-white d-flex align-items-center {{ request()->routeIs('admin.social-platforms.*') ? 'active' : '' }}">
+                            <i class="bi bi-share me-2"></i> Plataformas sociales
+                        </a>
+                    </li>
+                </ul>
 
-                {{-- Calendario --}}
-                <li class="nav-item">
-                    <a href="{{ route('admin.events.index') }}"
-                       class="nav-link text-white d-flex align-items-center {{ request()->routeIs('admin.events.*') ? 'active' : '' }}">
-                        <i class="bi bi-calendar-event me-2"></i> Calendario
-                    </a>
-                </li>
-
-                {{-- Lugares --}}
-                <li class="nav-item">
-                    <a href="{{ route('admin.venues.index') }}"
-                       class="nav-link text-white d-flex align-items-center {{ request()->routeIs('admin.venues.*') ? 'active' : '' }}">
-                        <i class="bi bi-geo-alt me-2"></i> Lugares
-                    </a>
-                </li>
-
-                {{-- Bandas --}}
-                <li class="nav-item">
-                    <a href="{{ route('admin.bands.index') }}"
-                       class="nav-link text-white d-flex align-items-center {{ request()->routeIs('admin.bands.*') ? 'active' : '' }}">
-                        <i class="bi bi-music-note-list me-2"></i> Bandas
-                    </a>
-                </li>
-
-                {{-- Plataformas sociales --}}
-                <li class="nav-item">
-                    <a href="{{ route('admin.social-platforms.index') }}"
-                       class="nav-link text-white d-flex align-items-center {{ request()->routeIs('admin.social-platforms.*') ? 'active' : '' }}">
-                        <i class="bi bi-share me-2"></i> Plataformas sociales
-                    </a>
-                </li>
-            </ul>
+                {{-- ADMINISTRACIÓN --}}
+                <div class="text-uppercase small fw-bold text-white-50 px-2 mb-1" style="letter-spacing: .08em; font-size: .7rem;">
+                    Administración
+                </div>
+                <ul class="nav nav-pills flex-column mb-3 gap-1">
+                    <li class="nav-item">
+                        <a href="{{ route('admin.users.index') }}"
+                           class="nav-link text-white d-flex align-items-center {{ request()->routeIs('admin.users.*') ? 'active' : '' }}">
+                            <i class="bi bi-people me-2"></i> Usuarios
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="{{ route('admin.roles.index') }}"
+                           class="nav-link text-white d-flex align-items-center {{ request()->routeIs('admin.roles.*') ? 'active' : '' }}">
+                            <i class="bi bi-shield-lock me-2"></i> Roles y permisos
+                        </a>
+                    </li>
+                </ul>
+            </div>
 
             <hr class="text-white-50">
 

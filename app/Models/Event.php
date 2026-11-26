@@ -6,10 +6,11 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+use App\Models\Concerns\HasReviews;
 
 class Event extends Model
 {
-    use HasFactory;
+    use HasFactory, HasReviews;
 
 protected $fillable = [
     'user_id',

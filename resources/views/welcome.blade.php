@@ -228,7 +228,7 @@
             <div class="collapse navbar-collapse" id="mainNav">
                 <ul class="navbar-nav me-auto mb-2 mb-lg-0">
                     <li class="nav-item">
-                        <a class="nav-link" href="#eventos">Eventos</a>
+                        <a class="nav-link" href="{{ route('events.index') }}">Eventos</a>
                     </li>
                     <li class="nav-item">
                         <a class="nav-link" href="{{ route('posts.index') }}">Noticias</a>
@@ -313,69 +313,53 @@
 
     <main class="container py-5">
 
-        {{-- Próximas fechas (maqueta estática) --}}
+        {{-- Próximas fechas (desde la BD) --}}
         <section id="eventos" class="mb-5">
             <div class="d-flex justify-content-between align-items-end mb-4 flex-wrap gap-2">
                 <div>
                     <h2 class="ht-section-title h3 mb-0">Próximas fechas</h2>
-                    <p class="text-muted mb-0 mt-3">Una muestra de lo que está por venir en la comunidad.</p>
+                    <p class="text-muted mb-0 mt-3">Lo que está por venir en la comunidad.</p>
                 </div>
-                <span class="badge rounded-pill" style="background: var(--ht-dark); color: var(--ht-yellow);">
-                    Maqueta
-                </span>
+                <a href="{{ route('events.index') }}" class="btn btn-sm btn-outline-dark rounded-pill">
+                    Ver calendario <i class="bi bi-arrow-right ms-1"></i>
+                </a>
             </div>
 
             <div class="row g-4">
-                <div class="col-md-4">
-                    <div class="ht-card h-100">
-                        <div class="card-body p-4">
-                            <span class="ht-date-badge mb-3">Viernes 15 Nov</span>
-                            <h5 class="card-title fw-bold mt-3">Noche de Rock Local</h5>
-                            <p class="ht-venue mb-2">📍 Bar El Sótano</p>
-                            <p class="card-text text-muted">
-                                Bandas: Los Ruidos, The Voids, Marea Baja.
-                                Entrada libre hasta las 21:00.
-                            </p>
-                        </div>
-                        <div class="card-footer bg-transparent border-top-0 pb-3 px-4">
-                            <a href="#" class="btn btn-sm btn-outline-dark rounded-pill disabled">Ver detalles (Pronto)</a>
-                        </div>
-                    </div>
-                </div>
+                @forelse ($upcomingEvents as $event)
+                    <div class="col-md-4">
+                        <div class="ht-card h-100">
+                            @if ($event->coverUrl())
+                                <img src="{{ $event->coverUrl() }}" alt="{{ $event->title }}"
+                                     class="card-img-top"
+                                     style="height: 160px; object-fit: cover;">
+                            @endif
 
-                <div class="col-md-4">
-                    <div class="ht-card h-100">
-                        <div class="card-body p-4">
-                            <span class="ht-date-badge mb-3">Sábado 16 Nov</span>
-                            <h5 class="card-title fw-bold mt-3">Festival Under</h5>
-                            <p class="ht-venue mb-2">📍 Espacio Cultural Nova</p>
-                            <p class="card-text text-muted">
-                                Evento al aire libre con 5 bandas invitadas.
-                                Habrá feria de fanzines y comida.
-                            </p>
-                        </div>
-                        <div class="card-footer bg-transparent border-top-0 pb-3 px-4">
-                            <a href="#" class="btn btn-sm btn-outline-dark rounded-pill disabled">Ver detalles (Pronto)</a>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="col-md-4">
-                    <div class="ht-card h-100">
-                        <div class="card-body p-4">
-                            <span class="ht-date-badge mb-3">Domingo 17 Nov</span>
-                            <h5 class="card-title fw-bold mt-3">Acústico de Tarde</h5>
-                            <p class="ht-venue mb-2">📍 Café La Grieta</p>
-                            <p class="card-text text-muted">
-                                Sesión íntima con artistas locales.
-                                Aforo limitado, llega temprano.
-                            </p>
-                        </div>
-                        <div class="card-footer bg-transparent border-top-0 pb-3 px-4">
-                            <a href="#" class="btn btn-sm btn-outline-dark rounded-pill disabled">Ver detalles (Pronto)</a>
+                            <div class="card-body p-4">
+                                <span class="ht-date-badge mb-3">
+                                    {{ $event->starts_at->translatedFormat('l d M') }}
+                                </span>
+                                <h5 class="card-title fw-bold mt-3">{{ $event->title }}</h5>
+                                <p class="ht-venue mb-2">📍 {{ $event->venue?->name ?? 'Lugar a confirmar' }}</p>
+                                <p class="card-text text-muted small">
+                                    {{ $event->description ? \Illuminate\Support\Str::limit(strip_tags($event->description), 100) : 'Sin descripción.' }}
+                                </p>
+                            </div>
+                            <div class="card-footer bg-transparent border-top-0 pb-3 px-4">
+                                <a href="{{ route('events.show', $event->slug) }}"
+                                   class="btn btn-sm btn-outline-dark rounded-pill">
+                                    Ver detalles <i class="bi bi-arrow-right ms-1"></i>
+                                </a>
+                            </div>
                         </div>
                     </div>
-                </div>
+                @empty
+                    <div class="col-12">
+                        <div class="ht-news">
+                            <p class="text-muted mb-0">Aún no hay eventos publicados.</p>
+                        </div>
+                    </div>
+                @endforelse
             </div>
         </section>
 

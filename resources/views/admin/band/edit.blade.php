@@ -85,6 +85,15 @@
                             @enderror
                         </div>
 
+                        {{-- Demos / multimedia (debajo de la bio) --}}
+                        <div class="mb-3">
+                            <hr class="my-3">
+                            @livewire('media-manager', [
+                                'mediableId' => $band->id,
+                                'mediableType' => \App\Models\Band::class,
+                            ])
+                        </div>
+
                         {{-- Fecha de formación --}}
                         <div class="mb-3">
                             <label for="founded_at" class="form-label fw-semibold">Fecha de formación</label>
