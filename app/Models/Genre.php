@@ -21,4 +21,8 @@ class Genre extends Model
     {
         return $this->belongsToMany(User::class);
     }
+        public function bands()
+    {
+        return $this->belongsToMany(Band::class);
+    }
 }

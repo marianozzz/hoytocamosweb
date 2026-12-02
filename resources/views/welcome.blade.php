@@ -231,6 +231,9 @@
                         <a class="nav-link" href="{{ route('events.index') }}">Eventos</a>
                     </li>
                     <li class="nav-item">
+                        <a class="nav-link" href="{{ route('venues.index') }}">Lugares</a>
+                    </li>
+                    <li class="nav-item">
                         <a class="nav-link" href="{{ route('posts.index') }}">Noticias</a>
                     </li>
                 </ul>
@@ -357,6 +360,59 @@
                     <div class="col-12">
                         <div class="ht-news">
                             <p class="text-muted mb-0">Aún no hay eventos publicados.</p>
+                        </div>
+                    </div>
+                @endforelse
+            </div>
+        </section>
+
+        {{-- Lugares --}}
+        <section id="lugares" class="mb-5">
+            <div class="d-flex justify-content-between align-items-end mb-4 flex-wrap gap-2">
+                <div>
+                    <h2 class="ht-section-title h3 mb-0">Lugares de la escena</h2>
+                    <p class="text-muted mb-0 mt-3">Bares, centros culturales y espacios para ir.</p>
+                </div>
+                <a href="{{ route('venues.index') }}" class="btn btn-sm btn-outline-dark rounded-pill">
+                    Ver todos <i class="bi bi-arrow-right ms-1"></i>
+                </a>
+            </div>
+
+            <div class="row g-4">
+                @forelse ($featuredVenues as $venue)
+                    <div class="col-md-4">
+                        <div class="ht-card h-100">
+                            @if ($venue->coverUrl())
+                                <img src="{{ $venue->coverUrl() }}" alt="{{ $venue->name }}"
+                                     class="card-img-top"
+                                     style="height: 160px; object-fit: cover;">
+                            @endif
+
+                            <div class="card-body p-4">
+                                <h5 class="card-title fw-bold mb-2">{{ $venue->name }}</h5>
+                                <p class="ht-venue mb-2">
+                                    <i class="bi bi-geo-alt me-1"></i>
+                                    {{ $venue->address ?? 'Dirección a confirmar' }}
+                                    @if ($venue->city)
+                                        , {{ $venue->city->name }}
+                                    @endif
+                                </p>
+                                <p class="card-text text-muted small">
+                                    {{ $venue->description ? \Illuminate\Support\Str::limit(strip_tags($venue->description), 100) : 'Sin descripción.' }}
+                                </p>
+                            </div>
+                            <div class="card-footer bg-transparent border-top-0 pb-3 px-4">
+                                <a href="{{ route('venues.show', $venue->slug) }}"
+                                   class="btn btn-sm btn-outline-dark rounded-pill">
+                                    Ver lugar <i class="bi bi-arrow-right ms-1"></i>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                @empty
+                    <div class="col-12">
+                        <div class="ht-news">
+                            <p class="text-muted mb-0">Aún no hay lugares cargados.</p>
                         </div>
                     </div>
                 @endforelse

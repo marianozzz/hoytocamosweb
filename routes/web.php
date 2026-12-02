@@ -16,6 +16,13 @@ use App\Http\Controllers\User\ProfileController;
 use App\Http\Controllers\PublicPostController;
 use App\Http\Controllers\PublicEventController;
 use App\Http\Controllers\ReviewController;
+use App\Http\Controllers\PublicVenueController;
+use App\Http\Controllers\Admin\CountryController;
+use App\Http\Controllers\Admin\ProvinceController;
+use App\Http\Controllers\Admin\CityController;
+use App\Http\Controllers\Admin\GenreController;
+use App\Http\Controllers\Admin\EventTypeController;
+use App\Http\Controllers\Admin\EntityTypeController;
 
 /*
 |--------------------------------------------------------------------------
@@ -39,7 +46,13 @@ Route::get('/', function () {
         ->take(3)
         ->get();
 
-    return view('welcome', compact('posts', 'upcomingEvents'));
+        $featuredVenues = \App\Models\Venue::with('city')
+    ->orderBy('name')
+    ->take(3)
+    ->get();
+
+    return view('welcome', compact('posts', 'upcomingEvents', 'featuredVenues'));
+
 })->name('home');
 
 // Blog público
@@ -50,6 +63,11 @@ Route::get('/noticias/{slug}', [PublicPostController::class, 'show'])->name('pos
 Route::get('/eventos', [PublicEventController::class, 'index'])->name('events.index');
 Route::get('/eventos/feed', [PublicEventController::class, 'feed'])->name('events.feed');
 Route::get('/eventos/{slug}', [PublicEventController::class, 'show'])->name('events.show');
+
+// Lugares públicos
+
+Route::get('/lugares', [PublicVenueController::class, 'index'])->name('venues.index');
+Route::get('/lugares/{slug}', [PublicVenueController::class, 'show'])->name('venues.show');
 
 /*
 |--------------------------------------------------------------------------
@@ -97,6 +115,14 @@ Route::middleware(['admin'])->prefix('admin')->name('admin.')->group(function ()
     Route::resource('bands', BandController::class);
     Route::resource('users', AdminUserController::class);
     Route::resource('roles', RoleController::class);
+    Route::resource('genres', GenreController::class);
+    Route::resource('event-types', EventTypeController::class);
+    Route::resource('entity-types', EntityTypeController::class);
+
+        // Ubicaciones
+    Route::resource('countries', CountryController::class);
+    Route::resource('provinces', ProvinceController::class);
+    Route::resource('cities', CityController::class);
 
     // Suspender / reactivar usuarios
     Route::patch('/users/{user}/suspend', [AdminUserController::class, 'suspend'])->name('users.suspend');

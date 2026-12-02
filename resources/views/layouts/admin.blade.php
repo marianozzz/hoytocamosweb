@@ -68,17 +68,15 @@
                 </div>
                 <ul class="nav nav-pills flex-column mb-3 gap-1">
                     <li class="nav-item">
-                        <a href="#"
-                           class="nav-link text-white-50 d-flex align-items-center justify-content-between disabled">
-                            <span><i class="bi bi-music-note-beamed me-2"></i> Géneros</span>
-                            <span class="badge bg-secondary">Pronto</span>
+                        <a href="{{ route('admin.genres.index') }}"
+                           class="nav-link text-white d-flex align-items-center {{ request()->routeIs('admin.genres.*') ? 'active' : '' }}">
+                            <i class="bi bi-music-note-beamed me-2"></i> Géneros
                         </a>
                     </li>
                     <li class="nav-item">
-                        <a href="#"
-                           class="nav-link text-white-50 d-flex align-items-center justify-content-between disabled">
-                            <span><i class="bi bi-tag me-2"></i> Tipos de evento</span>
-                            <span class="badge bg-secondary">Pronto</span>
+                        <a href="{{ route('admin.event-types.index') }}"
+                           class="nav-link text-white d-flex align-items-center {{ request()->routeIs('admin.event-types.*') ? 'active' : '' }}">
+                            <i class="bi bi-tag me-2"></i> Tipos de evento
                         </a>
                     </li>
                     <li class="nav-item">
@@ -92,6 +90,31 @@
                         <a href="{{ route('admin.social-platforms.index') }}"
                            class="nav-link text-white d-flex align-items-center {{ request()->routeIs('admin.social-platforms.*') ? 'active' : '' }}">
                             <i class="bi bi-share me-2"></i> Plataformas sociales
+                        </a>
+                    </li>
+                </ul>
+
+                {{-- UBICACIONES --}}
+                <div class="text-uppercase small fw-bold text-white-50 px-2 mb-1" style="letter-spacing: .08em; font-size: .7rem;">
+                    Ubicaciones
+                </div>
+                <ul class="nav nav-pills flex-column mb-3 gap-1">
+                    <li class="nav-item">
+                        <a href="{{ route('admin.countries.index') }}"
+                           class="nav-link text-white d-flex align-items-center {{ request()->routeIs('admin.countries.*') ? 'active' : '' }}">
+                            <i class="bi bi-globe-americas me-2"></i> Países
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="{{ route('admin.provinces.index') }}"
+                           class="nav-link text-white d-flex align-items-center {{ request()->routeIs('admin.provinces.*') ? 'active' : '' }}">
+                            <i class="bi bi-map me-2"></i> Provincias
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="{{ route('admin.cities.index') }}"
+                           class="nav-link text-white d-flex align-items-center {{ request()->routeIs('admin.cities.*') ? 'active' : '' }}">
+                            <i class="bi bi-building me-2"></i> Ciudades
                         </a>
                     </li>
                 </ul>
@@ -156,5 +179,6 @@
         </main>
 
     </div>
+    @stack('scripts')
 </body>
 </html>

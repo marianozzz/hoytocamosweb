@@ -42,4 +42,5 @@ class EventType extends Model
 
         return $slug;
     }
+   
 }
