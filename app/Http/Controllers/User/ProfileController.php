@@ -21,9 +21,16 @@ class ProfileController extends Controller
     {
         $user = auth()->user()->load(['genres', 'country', 'province', 'city']);
 
-        return view('users.profile.index', compact('user'));
-    }
+        $postsCount = $user->wallPosts()->count();
+        $commentsCount = $user->wallComments()->count();
 
+        $recentPosts = $user->wallPosts()
+            ->latest()
+            ->take(5)
+            ->get();
+
+        return view('users.profile.index', compact('user', 'postsCount', 'commentsCount', 'recentPosts'));
+    }
     /**
      * Muestra el formulario de edición del perfil.
      */

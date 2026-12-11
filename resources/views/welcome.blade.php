@@ -234,6 +234,14 @@
                         <a class="nav-link" href="{{ route('venues.index') }}">Lugares</a>
                     </li>
                     <li class="nav-item">
+                        <a class="nav-link {{ request()->routeIs('bands.*') ? 'active fw-semibold' : '' }}"
+                           href="{{ route('bands.index') }}">Bandas</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link {{ request()->routeIs('wall.*') ? 'active fw-semibold' : '' }}"
+                           href="{{ route('wall.index') }}">Muro</a>
+                    </li>
+                    <li class="nav-item">
                         <a class="nav-link" href="{{ route('posts.index') }}">Noticias</a>
                     </li>
                 </ul>

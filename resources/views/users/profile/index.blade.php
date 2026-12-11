@@ -36,7 +36,8 @@
                             <i class="bi bi-star-fill me-1"></i> Full User
                         </span>
                         <span class="badge rounded-pill px-3 py-2" style="background: rgba(255,255,255,.1); color: #fff;">
-                            <i class="bi bi-heart-fill me-1" style="color: var(--ht-magenta);"></i> 0 Karma
+                            <i class="bi bi-heart-fill me-1" style="color: var(--ht-magenta);"></i>
+                            {{ $user->karma }} Karma
                         </span>
                         <span class="badge rounded-pill px-3 py-2" style="background: rgba(255,255,255,.1); color: #fff;">
                             <i class="bi bi-people-fill me-1" style="color: var(--ht-cyan);"></i> 0 Seguidores
@@ -61,7 +62,7 @@
             {{-- Columna izquierda --}}
             <div class="col-lg-4">
 
-                {{-- Tarjeta Información rediseñada --}}
+                {{-- Tarjeta Información --}}
                 <div class="ht-card ht-card-static h-100">
                     <div class="card-body p-0">
 
@@ -158,14 +159,14 @@
                     <div class="col">
                         <div class="ht-card ht-card-static text-center p-3">
                             <i class="bi bi-file-post fs-3" style="color: var(--ht-magenta);"></i>
-                            <h4 class="fw-bold mb-0 mt-2">0</h4>
+                            <h4 class="fw-bold mb-0 mt-2">{{ $postsCount }}</h4>
                             <small class="text-muted">Posts</small>
                         </div>
                     </div>
                     <div class="col">
                         <div class="ht-card ht-card-static text-center p-3">
                             <i class="bi bi-chat-dots fs-3" style="color: var(--ht-cyan);"></i>
-                            <h4 class="fw-bold mb-0 mt-2">0</h4>
+                            <h4 class="fw-bold mb-0 mt-2">{{ $commentsCount }}</h4>
                             <small class="text-muted">Comentarios</small>
                         </div>
                     </div>
@@ -178,7 +179,7 @@
                     </div>
                 </div>
 
-                {{-- Gustos musicales (solo los elegidos) --}}
+                {{-- Gustos musicales --}}
                 <div class="ht-card ht-card-static mb-4">
                     <div class="card-body p-4">
                         <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
@@ -196,7 +197,6 @@
                             y ayudarán a recomendarte eventos.
                         </p>
 
-                        {{-- Solo los géneros elegidos --}}
                         <div class="d-flex flex-wrap gap-2">
                             @forelse ($user->genres as $genre)
                                 <span class="badge rounded-pill px-3 py-2" style="background: rgba(230,0,126,.1); color: var(--ht-magenta); font-weight: 600; border: 1px solid rgba(230,0,126,.3);">
@@ -209,18 +209,48 @@
                     </div>
                 </div>
 
-                {{-- Actividad reciente --}}
+                {{-- Actividad reciente (posts del muro) --}}
                 <div class="ht-card ht-card-static">
                     <div class="card-body p-4">
-                        <h5 class="fw-bold mb-3">
-                            <i class="bi bi-activity me-2" style="color: var(--ht-magenta);"></i>
-                            Actividad reciente
-                        </h5>
-                        <div class="text-center py-4">
-                            <i class="bi bi-inbox fs-1 text-muted"></i>
-                            <p class="text-muted mt-2 mb-0">Aún no tienes actividad en HoyTocamos.</p>
-                            <p class="text-muted small">Cuando publiques o comentes eventos, aparecerá aquí.</p>
+                        <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+                            <h5 class="fw-bold mb-0">
+                                <i class="bi bi-activity me-2" style="color: var(--ht-magenta);"></i>
+                                Actividad reciente
+                            </h5>
+                            <a href="{{ route('wall.index') }}" class="btn btn-sm btn-outline-secondary rounded-pill">
+                                Ir al muro
+                            </a>
                         </div>
+
+                        @if ($recentPosts->isEmpty())
+                            <div class="text-center py-4">
+                                <i class="bi bi-inbox fs-1 text-muted"></i>
+                                <p class="text-muted mt-2 mb-0">Aún no tienes actividad en HoyTocamos.</p>
+                                <p class="text-muted small">Cuando publiques en el muro, aparecerá aquí.</p>
+                            </div>
+                        @else
+                            <div class="d-flex flex-column gap-3">
+                                @foreach ($recentPosts as $post)
+                                    <div class="border rounded-3 p-3">
+                                        <div class="d-flex justify-content-between align-items-start mb-2">
+                                            <div class="text-muted small">
+                                                {{ $post->created_at->diffForHumans() }}
+                                                @if ($post->visibility !== 'public')
+                                                    · <i class="bi bi-lock-fill"></i>
+                                                    {{ $post->visibility === 'followers' ? 'Seguidores' : 'Solo yo' }}
+                                                @endif
+                                            </div>
+                                            <span class="badge rounded-pill bg-light text-dark border">
+                                                <i class="bi bi-hand-thumbs-up me-1"></i> {{ $post->votesSum() }}
+                                            </span>
+                                        </div>
+                                        <p class="mb-0 small" style="white-space: pre-line;">
+                                            {{ \Illuminate\Support\Str::limit($post->body, 150) }}
+                                        </p>
+                                    </div>
+                                @endforeach
+                            </div>
+                        @endif
                     </div>
                 </div>
 

@@ -94,4 +94,106 @@ class User extends Authenticatable
     {
         $this->forceFill(['suspended_at' => null])->save();
     }
+    /**
+     * Posts del muro del usuario.
+     */
+    public function wallPosts()
+    {
+        return $this->hasMany(WallPost::class)->latest();
+    }
+    /**
+ * Comentarios del usuario en el muro.
+ */
+    public function wallComments()
+    {
+        return $this->hasMany(WallComment::class)->latest();
+    }
+
+        /**
+     * Reportes que ha hecho el usuario.
+     */
+    public function reports()
+    {
+        return $this->hasMany(Report::class);
+    }
+
+        /**
+     * Usuarios que este usuario sigue.
+     */
+    public function following()
+    {
+        return $this->belongsToMany(
+            User::class,
+            'follows',
+            'follower_id',
+            'followed_id'
+        )->withTimestamps();
+    }
+
+    /**
+     * Usuarios que siguen a este usuario.
+     */
+    public function followers()
+    {
+        return $this->belongsToMany(
+            User::class,
+            'follows',
+            'followed_id',
+            'follower_id'
+        )->withTimestamps();
+    }
+
+    /**
+     * ¿Este usuario sigue al usuario dado?
+     */
+    public function isFollowing(?int $userId): bool
+    {
+        if (!$userId) {
+            return false;
+        }
+
+        return $this->following()->where('users.id', $userId)->exists();
+    }
+
+    /**
+     * Cantidad de usuarios que sigue.
+     */
+    public function followingCount(): int
+    {
+        return $this->following()->count();
+    }
+
+    /**
+     * Cantidad de seguidores.
+     */
+    public function followersCount(): int
+    {
+        return $this->followers()->count();
+    }
+
+        /**
+     * Seguir a un usuario.
+     */
+    public function follow(int $userId): void
+    {
+        if ($userId === $this->id) {
+            return;
+        }
+
+        Follow::firstOrCreate([
+            'follower_id' => $this->id,
+            'followed_id' => $userId,
+        ]);
+    }
+
+    /**
+     * Dejar de seguir a un usuario.
+     */
+    public function unfollow(int $userId): void
+    {
+        Follow::where('follower_id', $this->id)
+            ->where('followed_id', $userId)
+            ->delete();
+    }
+    
 }

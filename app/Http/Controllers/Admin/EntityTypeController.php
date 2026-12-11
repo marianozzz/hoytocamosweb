@@ -63,24 +63,40 @@ class EntityTypeController extends Controller
     /**
      * Show the form for editing the specified resource.
      */
-    public function edit(string $id)
+    public function edit(EntityType $entityType)
     {
-        //
+        return view('admin.entity-type.edit', compact('entityType'));
     }
-
     /**
      * Update the specified resource in storage.
      */
-    public function update(Request $request, string $id)
+    public function update(Request $request, EntityType $entityType)
     {
-        //
+        $validated = $request->validate([
+            'name' => ['required', 'string', 'max:255', 'unique:entity_types,name,' . $entityType->id],
+        ]);
+
+        // Regenerar slug solo si el nombre cambió
+        if ($validated['name'] !== $entityType->name) {
+            $validated['slug'] = EntityType::generateSlug($validated['name'], $entityType->id);
+        }
+
+        $entityType->update($validated);
+
+        return redirect()
+            ->route('admin.entity-types.index')
+            ->with('status', 'Tipo de entidad actualizado correctamente.');
     }
 
     /**
      * Remove the specified resource from storage.
      */
-    public function destroy(string $id)
+    public function destroy(EntityType $entityType)
     {
-        //
+        $entityType->delete();
+
+        return redirect()
+            ->route('admin.entity-types.index')
+            ->with('status', 'Tipo de entidad eliminado correctamente.');
     }
 }

@@ -23,6 +23,14 @@ use App\Http\Controllers\Admin\CityController;
 use App\Http\Controllers\Admin\GenreController;
 use App\Http\Controllers\Admin\EventTypeController;
 use App\Http\Controllers\Admin\EntityTypeController;
+use App\Http\Controllers\WallPostController;
+use App\Http\Controllers\WallCommentController;
+use App\Http\Controllers\VoteController;
+use App\Http\Controllers\ReportController;
+use App\Http\Controllers\FollowController;
+use App\Http\Controllers\PublicUserController;
+use App\Http\Controllers\PublicBandController;
+use App\Http\Controllers\Admin\ReportController as AdminReportController;
 
 /*
 |--------------------------------------------------------------------------
@@ -68,6 +76,16 @@ Route::get('/eventos/{slug}', [PublicEventController::class, 'show'])->name('eve
 
 Route::get('/lugares', [PublicVenueController::class, 'index'])->name('venues.index');
 Route::get('/lugares/{slug}', [PublicVenueController::class, 'show'])->name('venues.show');
+// Perfil público de usuario
+Route::get('/usuarios/{user}', [PublicUserController::class, 'show'])->name('users.public.show');
+
+// Muro de la comunidad
+Route::get('/muro', [WallPostController::class, 'index'])->name('wall.index');
+
+// Bandas públicas
+Route::get('/bandas', [PublicBandController::class, 'index'])->name('bands.index');
+Route::get('/bandas/{slug}', [PublicBandController::class, 'show'])->name('bands.show');
+Route::post('/bandas/{band}/reviews', [ReviewController::class, 'storeBand'])->name('reviews.band.store');
 
 /*
 |--------------------------------------------------------------------------
@@ -84,9 +102,30 @@ Route::middleware(['auth', 'not_suspended'])->group(function () {
 
     Route::resource('users', UserController::class);
 
+     // Muro: publicar
+    Route::post('/muro', [WallPostController::class, 'store'])->name('wall.store');
+    
+    // Muro: comentarios
+    Route::post('/muro/{wallPost}/comentarios', [WallCommentController::class, 'store'])->name('wall.comments.store');
+    Route::delete('/muro/comentarios/{wallComment}', [WallCommentController::class, 'destroy'])->name('wall.comments.destroy');
+
+    Route::get('/muro/{wallPost}/editar', [WallPostController::class, 'edit'])->name('wall.edit');
+    Route::put('/muro/{wallPost}', [WallPostController::class, 'update'])->name('wall.update');
+    Route::delete('/muro/{wallPost}', [WallPostController::class, 'destroy'])->name('wall.destroy');
+    //muro Karma
+    Route::post('/votos', [VoteController::class, 'store'])->name('votes.store');
+
+    // Reportes
+    Route::post('/reportes', [ReportController::class, 'store'])->name('reports.store');
     // Reseñas (solo usuarios registrados)
     Route::post('/eventos/{event}/reviews', [ReviewController::class, 'store'])->name('reviews.store');
     Route::delete('/reviews/{review}', [ReviewController::class, 'destroy'])->name('reviews.destroy');
+
+     // Seguidores
+    Route::post('/usuarios/{user}/seguir', [FollowController::class, 'store'])->name('follows.store');
+    Route::delete('/usuarios/{user}/seguir', [FollowController::class, 'destroy'])->name('follows.destroy');
+
+    Route::post('/bandas/{band}/reviews', [ReviewController::class, 'storeBand'])->name('reviews.band.store');
 });
 
 /*
@@ -127,6 +166,15 @@ Route::middleware(['admin'])->prefix('admin')->name('admin.')->group(function ()
     // Suspender / reactivar usuarios
     Route::patch('/users/{user}/suspend', [AdminUserController::class, 'suspend'])->name('users.suspend');
     Route::patch('/users/{user}/reinstate', [AdminUserController::class, 'reinstate'])->name('users.reinstate');
+
+ 
+// Moderación de reportes
+Route::get('/reports', [AdminReportController::class, 'index'])->name('reports.index');
+Route::patch('/reports/{report}/review', [AdminReportController::class, 'review'])->name('reports.review');
+Route::patch('/reports/{report}/dismiss', [AdminReportController::class, 'dismiss'])->name('reports.dismiss');
+Route::patch('/reports/{report}/delete-content', [AdminReportController::class, 'deleteContent'])->name('reports.deleteContent');
+Route::patch('/reports/{report}/suspend-author', [AdminReportController::class, 'suspendAuthor'])->name('reports.suspendAuthor');
+Route::patch('/reports/{report}/suspend-reporter', [AdminReportController::class, 'suspendReporter'])->name('reports.suspendReporter');
 
     // Logout admin
     Route::post('/logout', [AdminAuthController::class, 'logout'])->name('logout');

@@ -80,10 +80,9 @@
                         </a>
                     </li>
                     <li class="nav-item">
-                        <a href="#"
-                           class="nav-link text-white-50 d-flex align-items-center justify-content-between disabled">
-                            <span><i class="bi bi-diagram-3 me-2"></i> Tipos de entidad</span>
-                            <span class="badge bg-secondary">Pronto</span>
+                        <a href="{{ route('admin.entity-types.index') }}"
+                           class="nav-link text-white d-flex align-items-center {{ request()->routeIs('admin.entity-types.*') ? 'active' : '' }}">
+                            <i class="bi bi-diagram-3 me-2"></i> Tipos de entidad
                         </a>
                     </li>
                     <li class="nav-item">
@@ -134,6 +133,16 @@
                         <a href="{{ route('admin.roles.index') }}"
                            class="nav-link text-white d-flex align-items-center {{ request()->routeIs('admin.roles.*') ? 'active' : '' }}">
                             <i class="bi bi-shield-lock me-2"></i> Roles y permisos
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="{{ route('admin.reports.index') }}"
+                           class="nav-link text-white d-flex align-items-center {{ request()->routeIs('admin.reports.*') ? 'active' : '' }}">
+                            <i class="bi bi-flag me-2"></i> Reportes
+                            @php $pendingReports = \App\Models\Report::where('status', 'pending')->count(); @endphp
+                            @if ($pendingReports > 0)
+                                <span class="badge bg-danger rounded-pill ms-auto">{{ $pendingReports }}</span>
+                            @endif
                         </a>
                     </li>
                 </ul>
