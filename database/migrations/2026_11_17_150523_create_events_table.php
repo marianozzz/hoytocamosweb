@@ -21,7 +21,9 @@ return new class extends Migration
             $table->dateTime('starts_at');
             $table->dateTime('ends_at')->nullable();
             $table->string('cover')->nullable();
-            $table->boolean('published')->default(false);
+            $table->string('status')->default('pending'); // pending, approved, rejected
+            $table->timestamp('approved_at')->nullable();
+            $table->foreignId('approved_by')->nullable()->constrained('users')->nullOnDelete();
             $table->timestamps();
         });
     }

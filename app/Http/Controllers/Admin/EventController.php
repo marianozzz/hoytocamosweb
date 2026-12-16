@@ -3,29 +3,45 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
-use Illuminate\Http\Request;
-use App\Models\Event;
 use App\Models\City;
+use App\Models\Event;
 use App\Models\EventType;
 use App\Models\Venue;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 
 class EventController extends Controller
 {
     /**
-     * Display a listing of the resource.
+     * Listado de eventos con filtro por estado.
      */
-    public function index()
+    public function index(Request $request)
     {
-        $events = Event::with(['user', 'city', 'venue'])
-            ->latest('starts_at')
-            ->paginate(10);
+        $query = Event::with(['user', 'eventType', 'venue', 'city'])
+            ->latest('starts_at');
 
-        return view('admin.event.index', compact('events'));
+        $status = $request->get('status', 'all');
+        if ($status !== 'all') {
+            $query->where('status', $status);
+        }
+
+        $events = $query->paginate(10)->withQueryString();
+
+        $pendingCount = Event::where('status', 'pending')->count();
+        $approvedCount = Event::where('status', 'approved')->count();
+        $rejectedCount = Event::where('status', 'rejected')->count();
+
+        return view('admin.event.index', compact(
+            'events',
+            'status',
+            'pendingCount',
+            'approvedCount',
+            'rejectedCount'
+        ));
     }
 
     /**
-     * Show the form for creating a new resource.
+     * Formulario de creación.
      */
     public function create()
     {
@@ -35,9 +51,9 @@ class EventController extends Controller
     }
 
     /**
-     * Store a newly created resource in storage.
+     * Guardar nuevo evento.
      */
- public function store(Request $request)
+    public function store(Request $request)
     {
         $validated = $request->validate([
             'title' => ['required', 'string', 'max:255'],
@@ -49,14 +65,17 @@ class EventController extends Controller
             'starts_at' => ['required', 'date'],
             'ends_at' => ['nullable', 'date', 'after_or_equal:starts_at'],
             'cover' => ['nullable', 'image', 'max:2048'],
-            'published' => ['required', 'boolean'],
+            'status' => ['required', 'in:pending,approved,rejected'],
         ]);
 
-        // Generar slug único
         $validated['slug'] = Event::generateSlug($validated['title']);
         $validated['user_id'] = auth()->id();
 
-        // Guardar portada si existe
+        if ($validated['status'] === 'approved') {
+            $validated['approved_at'] = now();
+            $validated['approved_by'] = auth()->id();
+        }
+
         if ($request->hasFile('cover')) {
             $validated['cover'] = $request->file('cover')->store('events/covers', 'public');
         }
@@ -69,17 +88,17 @@ class EventController extends Controller
     }
 
     /**
-     * Display the specified resource.
+     * Detalle de un evento.
      */
     public function show(Event $event)
     {
-        $event->load(['user', 'eventType', 'venue.city', 'city']);
+        $event->load(['user', 'approvedBy', 'eventType', 'venue.city', 'city']);
 
         return view('admin.event.show', compact('event'));
     }
 
     /**
-     * Show the form for editing the specified resource.
+     * Formulario de edición.
      */
     public function edit(Event $event)
     {
@@ -89,7 +108,7 @@ class EventController extends Controller
     }
 
     /**
-     * Update the specified resource in storage.
+     * Actualizar evento.
      */
     public function update(Request $request, Event $event)
     {
@@ -103,21 +122,26 @@ class EventController extends Controller
             'starts_at' => ['required', 'date'],
             'ends_at' => ['nullable', 'date', 'after_or_equal:starts_at'],
             'cover' => ['nullable', 'image', 'max:2048'],
-            'published' => ['required', 'boolean'],
+            'status' => ['required', 'in:pending,approved,rejected'],
         ]);
 
-        // Regenerar slug solo si el título cambió
         if ($validated['title'] !== $event->title) {
             $validated['slug'] = Event::generateSlug($validated['title'], $event->id);
         }
 
-        // Reemplazar portada si se subió una nueva
+        // Gestionar aprobación según el nuevo estado
+        if ($validated['status'] === 'approved' && $event->status !== 'approved') {
+            $validated['approved_at'] = now();
+            $validated['approved_by'] = auth()->id();
+        } elseif ($validated['status'] !== 'approved') {
+            $validated['approved_at'] = null;
+            $validated['approved_by'] = null;
+        }
+
         if ($request->hasFile('cover')) {
-            // Borrar la portada anterior
             if ($event->cover) {
                 Storage::disk('public')->delete($event->cover);
             }
-
             $validated['cover'] = $request->file('cover')->store('events/covers', 'public');
         }
 
@@ -129,11 +153,10 @@ class EventController extends Controller
     }
 
     /**
-     * Remove the specified resource from storage.
+     * Eliminar evento.
      */
     public function destroy(Event $event)
     {
-        // Borrar la portada del storage si existe
         if ($event->cover) {
             Storage::disk('public')->delete($event->cover);
         }
@@ -143,5 +166,41 @@ class EventController extends Controller
         return redirect()
             ->route('admin.events.index')
             ->with('status', 'Evento eliminado correctamente.');
+    }
+
+    /**
+     * Aprobar un evento pendiente (acción rápida desde el listado).
+     */
+    public function approve(Event $event)
+    {
+        if ($event->status === 'approved') {
+            return back()->with('error', 'Este evento ya está aprobado.');
+        }
+
+        $event->update([
+            'status' => 'approved',
+            'approved_at' => now(),
+            'approved_by' => auth()->id(),
+        ]);
+
+        return back()->with('status', "Evento \"{$event->title}\" aprobado correctamente.");
+    }
+
+    /**
+     * Rechazar un evento pendiente (acción rápida desde el listado).
+     */
+    public function reject(Event $event)
+    {
+        if ($event->status === 'rejected') {
+            return back()->with('error', 'Este evento ya está rechazado.');
+        }
+
+        $event->update([
+            'status' => 'rejected',
+            'approved_at' => null,
+            'approved_by' => auth()->id(),
+        ]);
+
+        return back()->with('status', "Evento \"{$event->title}\" rechazado.");
     }
 }

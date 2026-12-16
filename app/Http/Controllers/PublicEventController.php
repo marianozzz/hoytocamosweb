@@ -18,7 +18,6 @@ class PublicEventController extends Controller
 
     /**
      * Feed JSON de eventos para FullCalendar.
-     * FullCalendar envía 'start' y 'end' en cada navegación.
      */
     public function feed(Request $request): JsonResponse
     {
@@ -28,7 +27,7 @@ class PublicEventController extends Controller
         ]);
 
         $events = Event::query()
-            ->where('published', true)
+            ->where('status', 'approved')
             ->where('starts_at', '<', $data['end'])
             ->where(function ($query) use ($data) {
                 $query->where('ends_at', '>=', $data['start'])
@@ -52,14 +51,17 @@ class PublicEventController extends Controller
 
         return response()->json($events);
     }
+
+    /**
+     * Detalle público de un evento aprobado.
+     */
     public function show(string $slug)
     {
         $event = Event::where('slug', $slug)
-            ->where('published', true)
+            ->where('status', 'approved')
             ->with(['venue', 'city', 'eventType', 'user'])
             ->firstOrFail();
 
-        // Cargar reseñas aprobadas con usuario
         $event->load(['approvedReviews.user']);
 
         $averageRating = $event->averageRating();

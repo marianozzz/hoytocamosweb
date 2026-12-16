@@ -24,6 +24,7 @@ class DashboardController extends Controller
             'venues' => Venue::count(),
             'bands' => Band::count(),
             'pending_bands' => Band::where('status', 'pending')->count(),
+            'pending_events' => Event::where('status', 'pending')->count(),
         ];
 
         // Últimos posts publicados
@@ -32,9 +33,9 @@ class DashboardController extends Controller
             ->take(5)
             ->get();
 
-        // Próximos eventos
+        // Próximos eventos (solo aprobados)
         $upcomingEvents = Event::with(['venue', 'city'])
-            ->where('published', true)
+            ->where('status', 'approved')
             ->where('starts_at', '>=', now())
             ->orderBy('starts_at')
             ->take(5)

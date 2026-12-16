@@ -125,15 +125,25 @@
                         </h6>
 
                         <div class="mb-0">
-                            <label for="published" class="form-label fw-semibold">Estado</label>
-                            <select id="published" name="published"
-                                    class="form-select @error('published') is-invalid @enderror">
-                                <option value="0" {{ old('published') == '0' ? 'selected' : '' }}>Borrador</option>
-                                <option value="1" {{ old('published') == '1' ? 'selected' : '' }}>Publicado</option>
+                            <label for="status" class="form-label fw-semibold">Estado</label>
+                            <select id="status" name="status"
+                                    class="form-select @error('status') is-invalid @enderror">
+                                <option value="pending" {{ old('status', 'pending') === 'pending' ? 'selected' : '' }}>
+                                    Pendiente
+                                </option>
+                                <option value="approved" {{ old('status') === 'approved' ? 'selected' : '' }}>
+                                    Aprobado
+                                </option>
+                                <option value="rejected" {{ old('status') === 'rejected' ? 'selected' : '' }}>
+                                    Rechazado
+                                </option>
                             </select>
-                            @error('published')
+                            @error('status')
                                 <div class="invalid-feedback">{{ $message }}</div>
                             @enderror
+                            <div class="form-text">
+                                Si lo creas desde el admin, puedes aprobarlo directamente.
+                            </div>
                         </div>
                     </div>
                 </div>

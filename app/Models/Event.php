@@ -2,35 +2,37 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\HasReviews;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
-use App\Models\Concerns\HasReviews;
 
 class Event extends Model
 {
     use HasFactory, HasReviews;
 
-protected $fillable = [
-    'user_id',
-    'event_type_id',
-    'venue_id',
-    'title',
-    'slug',
-    'description',
-    'city_id',
-    'address',
-    'starts_at',
-    'ends_at',
-    'cover',
-    'published',
-];
+    protected $fillable = [
+        'user_id',
+        'event_type_id',
+        'venue_id',
+        'title',
+        'slug',
+        'description',
+        'city_id',
+        'address',
+        'starts_at',
+        'ends_at',
+        'cover',
+        'status',
+        'approved_at',
+        'approved_by',
+    ];
 
     protected $casts = [
         'starts_at' => 'datetime',
         'ends_at' => 'datetime',
-        'published' => 'boolean',
+        'approved_at' => 'datetime',
     ];
 
     /**
@@ -39,6 +41,30 @@ protected $fillable = [
     public function user()
     {
         return $this->belongsTo(User::class);
+    }
+
+    /**
+     * Usuario que aprobó el evento.
+     */
+    public function approvedBy()
+    {
+        return $this->belongsTo(User::class, 'approved_by');
+    }
+
+    /**
+     * Tipo de evento (recital, fiesta, obra de teatro, etc.).
+     */
+    public function eventType()
+    {
+        return $this->belongsTo(EventType::class);
+    }
+
+    /**
+     * Lugar donde se celebra el evento.
+     */
+    public function venue()
+    {
+        return $this->belongsTo(Venue::class);
     }
 
     /**
@@ -82,14 +108,10 @@ protected $fillable = [
     }
 
     /**
- * Tipo de evento (recital, fiesta, obra de teatro, etc.).
- */
-    public function eventType()
+     * ¿Está aprobado?
+     */
+    public function isApproved(): bool
     {
-        return $this->belongsTo(EventType::class);
-    }
-    public function venue()
-    {
-        return $this->belongsTo(Venue::class);
+        return $this->status === 'approved';
     }
 }

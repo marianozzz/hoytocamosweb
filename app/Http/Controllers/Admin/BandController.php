@@ -11,18 +11,32 @@ use Illuminate\Support\Facades\Storage;
 
 class BandController extends Controller
 {
-    /**
-     * Display a listing of the resource.
-     */
-    public function index()
+    public function index(Request $request)
     {
-        $bands = Band::with(['user', 'approvedBy'])
-            ->latest()
-            ->paginate(10);
+        $query = Band::with(['user', 'approvedBy', 'entityType', 'city'])
+            ->latest();
 
-        return view('admin.band.index', compact('bands'));
+        // Filtro por estado (por defecto, todos)
+        $status = $request->get('status', 'all');
+        if ($status !== 'all') {
+            $query->where('status', $status);
+        }
+
+        $bands = $query->paginate(10)->withQueryString();
+
+        // Contadores para el resumen
+        $pendingCount = Band::where('status', 'pending')->count();
+        $approvedCount = Band::where('status', 'approved')->count();
+        $rejectedCount = Band::where('status', 'rejected')->count();
+
+        return view('admin.band.index', compact(
+            'bands',
+            'status',
+            'pendingCount',
+            'approvedCount',
+            'rejectedCount'
+        ));
     }
-
     /**
      * Show the form for creating a new resource.
      */
@@ -223,4 +237,42 @@ class BandController extends Controller
             ->route('admin.bands.index')
             ->with('status', 'Banda eliminada correctamente.');
     }
+
+
+/**
+ * Aprueba una banda pendiente.
+ */
+public function approve(Band $band)
+{
+    if ($band->status === 'approved') {
+        return back()->with('error', 'Esta banda ya está aprobada.');
+    }
+
+    $band->update([
+        'status' => 'approved',
+        'approved_at' => now(),
+        'approved_by' => auth()->id(),
+    ]);
+
+    return back()->with('status', "Banda \"{$band->name}\" aprobada correctamente.");
+}
+
+/**
+ * Rechaza una banda pendiente.
+ */
+public function reject(Band $band)
+{
+    if ($band->status === 'rejected') {
+        return back()->with('error', 'Esta banda ya está rechazada.');
+    }
+
+    $band->update([
+        'status' => 'rejected',
+        'approved_at' => null,
+        'approved_by' => auth()->id(),
+    ]);
+
+    return back()->with('status', "Banda \"{$band->name}\" rechazada.");
+}
+
 }
